@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSQ // Final Examination Console — Intro to Database SQL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=JetBrains+Mono:ital,wght@0,300..800;1,300..800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #08100c;
+      --bg-2: #0c1510;
+      --surface: #0f1a14;
+      --surface-2: #13231b;
+      --surface-3: #19311f;
+      --border: #1e3028;
+      --border-hi: #2c4a3c;
+      --text: #e8ede0;
+      --text-dim: #8a9388;
+      --text-faint: #4a544d;
+      --phosphor: #8cf7b2;
+      --phosphor-hi: #b8ffd1;
+      --phosphor-dim: #4fba7f;
+      --amber: #f4b942;
+      --amber-dim: #a98224;
+      --ruby: #ff6b6b;
+      --violet: #b58cff;
+      --ink: #041008;
+      --font-display: "Fraunces", "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --maxw: 1280px;
+      --grad-hero: radial-gradient(
+        ellipse at 30% 0%,
+        rgba(125, 249, 177, 0.12) 0%,
+        rgba(125, 249, 177, 0.02) 40%,
+        transparent 70%
+      );
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      letter-spacing: 0.01em;
+    }
+
+    /* Grid paper layer */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(125, 249, 177, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 249, 177, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      background-position: -1px -1px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* CRT scan-lines */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 2px,
+        rgba(0, 0, 0, 0.22) 2px,
+        rgba(0, 0, 0, 0.22) 3px
+      );
+      pointer-events: none;
+      z-index: 60;
+      mix-blend-mode: multiply;
+      opacity: 0.35;
+    }
+
+    /* Hero radial wash */
+    .shell::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--grad-hero);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0 clamp(16px, 3vw, 40px);
+    }
+
+    /* ======= Top status bar ======= */
+    .statusbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .statusbar .left {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .statusbar .mid {
+      text-align: center;
+      color: var(--phosphor);
+      font-weight: 600;
+    }
+
+    .statusbar .right {
+      display: flex;
+      gap: 22px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--phosphor);
+      box-shadow:
+        0 0 10px var(--phosphor),
+        0 0 2px #fff inset;
+      margin-right: 8px;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    /* ======= Typography ======= */
+    .display {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 120, "SOFT" 35, "wght" 400;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .display-xl {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 80, "wght" 300;
+      font-size: clamp(54px, 9vw, 128px);
+      line-height: 0.9;
+      letter-spacing: -0.035em;
+    }
+
+    .display-xl em {
+      font-style: italic;
+      font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 300;
+      color: var(--phosphor);
+    }
+
+    .micro {
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .mono-hi {
+      color: var(--phosphor);
+    }
+
+    .cursor::after {
+      content: "▌";
+      color: var(--phosphor);
+      margin-left: 4px;
+      animation: blink 1.05s steps(2) infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* ======= LANDING ======= */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 64px;
+      padding: 56px 0 48px;
+      min-height: 62vh;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    /* University crest on landing */
+    .crest {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 18px;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .crest img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(125, 249, 177, 0.25));
+    }
+
+    .crest-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .crest-text .uni-en {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 60, "SOFT" 40, "wght" 500;
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .crest-text .uni-ar {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 60, "SOFT" 60, "wght" 400;
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--phosphor);
+      letter-spacing: 0;
+      direction: rtl;
+      line-height: 1.25;
+    }
+
+    .crest-text .uni-sub {
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* Small logo chip inside the statusbar */
+    .statusbar-logo {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 6px rgba(125, 249, 177, 0.35));
+    }
+
+    .breadcrumbs {
+      color: var(--text-dim);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .breadcrumbs span {
+      color: var(--phosphor);
+    }
+
+    .hero-title {
+      margin: 0;
+    }
+
+    .hero-sub {
+      color: var(--text-dim);
+      max-width: 52ch;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .hero-sub b {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 36px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      margin-top: 14px;
+      padding-top: 18px;
+    }
+
+    .hero-meta > div .label {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .hero-meta > div .val {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 48, "SOFT" 40, "wght" 500;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Sample cards */
+    .sample {
+      position: relative;
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 22px;
+      align-items: center;
+      padding: 22px 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        180deg,
+        var(--surface) 0%,
+        var(--bg-2) 100%
+      );
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      overflow: hidden;
+    }
+
+    .sample::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(125, 249, 177, 0.06) 0%,
+        transparent 50%
+      );
+      opacity: 0;
+      transition: opacity 0.35s;
+      pointer-events: none;
+    }
+
+    .sample:hover {
+      border-color: var(--border-hi);
+      transform: translateX(6px);
+    }
+
+    .sample:hover::before {
+      opacity: 1;
+    }
+
+    .sample:hover .sample-letter {
+      color: var(--phosphor);
+      text-shadow: 0 0 24px rgba(125, 249, 177, 0.55);
+    }
+
+    .sample-letter {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 60, "wght" 300;
+      font-size: 92px;
+      line-height: 1;
+      color: var(--text);
+      transition: all 0.35s;
+      letter-spacing: -0.03em;
+    }
+
+    .sample-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sample-name {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 60, "SOFT" 50, "wght" 500;
+      font-size: 22px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .sample-desc {
+      color: var(--text-dim);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .sample-chapters {
+      display: flex;
+      gap: 3px;
+      margin-top: 10px;
+      align-items: flex-end;
+      height: 26px;
+    }
+
+    .sample-chapters .bar {
+      width: 8px;
+      background: var(--phosphor-dim);
+      border-radius: 1px 1px 0 0;
+      transition: all 0.35s;
+    }
+
+    .sample:hover .sample-chapters .bar {
+      background: var(--phosphor);
+      box-shadow: 0 0 6px rgba(125, 249, 177, 0.45);
+    }
+
+    .sample-go {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .sample:hover .sample-go {
+      color: var(--phosphor);
+    }
+
+    .arrow {
+      font-family: var(--font-mono);
+      transition: transform 0.35s;
+    }
+
+    .sample:hover .arrow {
+      transform: translateX(6px);
+    }
+
+    /* Launch panel (replaces individual A/B/C sample cards) */
+    .launch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding: 34px 34px 30px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        180deg,
+        var(--surface) 0%,
+        var(--bg-2) 100%
+      );
+      overflow: hidden;
+    }
+
+    .launch::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at 100% 0%,
+        rgba(125, 249, 177, 0.09) 0%,
+        transparent 60%
+      );
+      pointer-events: none;
+    }
+
+    .launch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+    }
+
+    .launch-mark {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 60, "wght" 300;
+      font-size: 84px;
+      line-height: 0.85;
+      color: var(--text);
+      letter-spacing: -0.04em;
+    }
+
+    .launch-mark em {
+      font-style: italic;
+      font-variation-settings: "opsz" 144, "SOFT" 90, "wght" 300;
+      color: var(--phosphor);
+    }
+
+    .launch-badge {
+      align-self: flex-end;
+      padding: 6px 12px;
+      border: 1px solid var(--phosphor-dim);
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      background: rgba(125, 249, 177, 0.05);
+    }
+
+    .launch-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      padding: 16px 0;
+      position: relative;
+    }
+
+    .launch-stats > div {
+      border-right: 1px dashed var(--border);
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .launch-stats > div:last-child { border-right: none; }
+    .launch-stats > div:first-child { padding-left: 0; }
+
+    .launch-stats .label {
+      color: var(--text-faint);
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .launch-stats .val {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 48, "SOFT" 60, "wght" 400;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .launch-stats .val.hi {
+      color: var(--phosphor);
+    }
+
+    .launch-coverage {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 60px;
+      padding-top: 4px;
+    }
+
+    .launch-coverage .col {
+      flex: 1;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-faint);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+
+    .launch-coverage .col .bar {
+      width: 100%;
+      background: var(--phosphor-dim);
+      min-height: 4px;
+      transition: all 0.4s;
+    }
+
+    .launch-coverage .col:hover .bar {
+      background: var(--phosphor);
+      box-shadow: 0 0 10px rgba(125, 249, 177, 0.55);
+    }
+
+    .launch-cta {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 18px 22px;
+      border: 1px solid var(--phosphor-dim);
+      background: linear-gradient(
+        90deg,
+        rgba(125, 249, 177, 0.07) 0%,
+        transparent 100%
+      );
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .launch-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(125, 249, 177, 0.12) 50%,
+        transparent 100%
+      );
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+
+    .launch-cta:hover {
+      border-color: var(--phosphor);
+      background: linear-gradient(
+        90deg,
+        rgba(125, 249, 177, 0.12) 0%,
+        rgba(125, 249, 177, 0.02) 100%
+      );
+      box-shadow: 0 0 40px rgba(125, 249, 177, 0.12),
+        inset 0 0 0 1px rgba(125, 249, 177, 0.4);
+    }
+
+    .launch-cta:hover::after {
+      transform: translateX(100%);
+    }
+
+    .launch-cta .cta-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .launch-cta .cta-primary {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 72, "SOFT" 60, "wght" 500;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      color: var(--phosphor);
+      text-shadow: 0 0 22px rgba(125, 249, 177, 0.4);
+    }
+
+    .launch-cta .cta-primary em {
+      font-style: italic;
+      color: var(--phosphor-hi);
+    }
+
+    .launch-cta .cta-sub {
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .launch-cta .cta-icon {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "wght" 300;
+      font-size: 54px;
+      color: var(--phosphor);
+      line-height: 1;
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .launch-cta:hover .cta-icon {
+      transform: translateX(10px);
+    }
+
+    /* Landing footer with tips */
+    .tips {
+      display: flex;
+      gap: 28px;
+      padding: 22px 0;
+      border-top: 1px dashed var(--border);
+      color: var(--text-dim);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      flex-wrap: wrap;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--border-hi);
+      border-radius: 3px;
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      margin-right: 6px;
+      background: var(--surface);
+    }
+
+    /* ======= EXAM VIEW ======= */
+    .exam {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 38px;
+      padding: 32px 0 48px;
+      flex: 1;
+    }
+
+    .exam-main {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-height: 0;
+    }
+
+    .exam-topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 28px;
+      padding: 18px 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .exam-topbar .sample-id {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 72, "SOFT" 60, "wght" 400;
+      font-size: 32px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .exam-topbar .sample-id em {
+      color: var(--phosphor);
+      font-style: normal;
+      font-variation-settings: "opsz" 72, "SOFT" 100, "wght" 500;
+    }
+
+    .progress {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .progress .row span {
+      color: var(--text);
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar .fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: linear-gradient(90deg, var(--phosphor-dim), var(--phosphor));
+      box-shadow: 0 0 10px rgba(125, 249, 177, 0.6);
+      transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .timer {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      min-width: 120px;
+      text-align: right;
+    }
+
+    .timer.warn {
+      color: var(--amber);
+    }
+
+    .timer.crit {
+      color: var(--ruby);
+      animation: flash 0.9s ease-in-out infinite;
+    }
+
+    @keyframes flash {
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .qpanel {
+      padding: 36px 40px 32px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        180deg,
+        var(--surface) 0%,
+        var(--bg-2) 100%
+      );
+      position: relative;
+      min-height: 360px;
+    }
+
+    .qpanel::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border-hi);
+      border-radius: 50%;
+      opacity: 0.3;
+    }
+
+    .qchapter {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--phosphor);
+    }
+
+    .qchapter .chip {
+      padding: 3px 10px;
+      border: 1px solid rgba(125, 249, 177, 0.35);
+      color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.05);
+    }
+
+    .qchapter .chip.tf {
+      color: var(--amber);
+      border-color: rgba(244, 185, 66, 0.45);
+      background: rgba(244, 185, 66, 0.06);
+    }
+
+    .qchapter .chnum {
+      color: var(--text-dim);
+    }
+
+    .qnum {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 120, "SOFT" 100, "wght" 300;
+      font-size: 56px;
+      line-height: 1;
+      color: var(--text-dim);
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .qnum em {
+      color: var(--phosphor);
+      font-style: normal;
+    }
+
+    .qtext {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 72, "SOFT" 35, "wght" 400;
+      font-size: clamp(22px, 2.4vw, 32px);
+      line-height: 1.35;
+      color: var(--text);
+      letter-spacing: -0.015em;
+      margin: 4px 0 30px;
+      max-width: 62ch;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .opt {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      background: rgba(15, 26, 20, 0.55);
+      text-align: left;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      min-height: 62px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .opt:hover {
+      border-color: var(--border-hi);
+      background: var(--surface-2);
+    }
+
+    .opt .letter {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 48, "SOFT" 80, "wght" 400;
+      font-size: 26px;
+      color: var(--text-dim);
+      width: 32px;
+      text-align: center;
+      line-height: 1;
+      transition: color 0.25s;
+    }
+
+    .opt:hover .letter {
+      color: var(--phosphor);
+    }
+
+    .opt.selected {
+      border-color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.07);
+      box-shadow: inset 0 0 0 1px rgba(125, 249, 177, 0.3),
+        0 0 24px rgba(125, 249, 177, 0.08);
+    }
+
+    .opt.selected .letter {
+      color: var(--phosphor);
+      text-shadow: 0 0 10px rgba(125, 249, 177, 0.6);
+    }
+
+    .opt.selected::after {
+      content: "▣";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--phosphor);
+      font-size: 14px;
+    }
+
+    .opt.correct {
+      border-color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.1);
+      box-shadow: inset 0 0 0 1px rgba(125, 249, 177, 0.5),
+        0 0 32px rgba(125, 249, 177, 0.14);
+      animation: flashOk 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+    }
+
+    .opt.correct .letter {
+      color: var(--phosphor);
+      text-shadow: 0 0 14px rgba(125, 249, 177, 0.75);
+    }
+
+    .opt.correct::after {
+      content: "✓";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--phosphor);
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 48, "wght" 600;
+      font-size: 22px;
+      text-shadow: 0 0 14px rgba(125, 249, 177, 0.7);
+    }
+
+    .opt.wrong {
+      border-color: var(--ruby);
+      background: rgba(255, 107, 107, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.5),
+        0 0 28px rgba(255, 107, 107, 0.16);
+      animation: flashNo 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+    }
+
+    .opt.wrong .letter {
+      color: var(--ruby);
+      text-shadow: 0 0 10px rgba(255, 107, 107, 0.55);
+    }
+
+    .opt.wrong::after {
+      content: "✗";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ruby);
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 48, "wght" 600;
+      font-size: 22px;
+    }
+
+    .opt.reveal {
+      border-color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(125, 249, 177, 0.4);
+    }
+
+    .opt.reveal .letter {
+      color: var(--phosphor);
+    }
+
+    .opt.reveal::after {
+      content: "▸ KEY";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      padding: 4px 7px;
+      border: 1px solid var(--phosphor-dim);
+      background: rgba(125, 249, 177, 0.06);
+    }
+
+    .opt.locked {
+      cursor: default;
+    }
+
+    .opt.locked.dim {
+      opacity: 0.42;
+      filter: saturate(0.45);
+    }
+
+    @keyframes flashOk {
+      0%   { transform: scale(0.985); box-shadow: 0 0 0 rgba(125, 249, 177, 0); }
+      40%  { transform: scale(1.005); box-shadow: 0 0 48px rgba(125, 249, 177, 0.3); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes flashNo {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(-5px); }
+      40%  { transform: translateX(5px); }
+      60%  { transform: translateX(-3px); }
+      80%  { transform: translateX(2px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Immediate-feedback banner */
+    .feedback {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      animation: feedIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 1 both;
+    }
+
+    .feedback .glyph {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "wght" 500;
+      font-size: 44px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .feedback .msg {
+      color: var(--text);
+    }
+
+    .feedback .msg b {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 60, "SOFT" 50, "wght" 500;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .feedback .msg .sub {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .feedback .msg .sub .key {
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      margin: 0 4px;
+    }
+
+    .feedback .next-hint {
+      color: var(--text-faint);
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feedback.ok {
+      border-color: var(--phosphor-dim);
+      background: linear-gradient(
+        90deg,
+        rgba(125, 249, 177, 0.08) 0%,
+        rgba(125, 249, 177, 0.02) 60%,
+        transparent 100%
+      );
+    }
+    .feedback.ok .glyph { color: var(--phosphor); text-shadow: 0 0 18px rgba(125, 249, 177, 0.55); }
+
+    .feedback.no {
+      border-color: rgba(255, 107, 107, 0.5);
+      background: linear-gradient(
+        90deg,
+        rgba(255, 107, 107, 0.08) 0%,
+        rgba(255, 107, 107, 0.02) 60%,
+        transparent 100%
+      );
+    }
+    .feedback.no .glyph { color: var(--ruby); text-shadow: 0 0 14px rgba(255, 107, 107, 0.45); }
+
+    @keyframes feedIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+    }
+
+    .actions .left,
+    .actions .right {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      font: inherit;
+      padding: 12px 22px;
+      border: 1px solid var(--border-hi);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 11px;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn:hover {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.04);
+    }
+
+    .btn.ghost {
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .btn.ghost:hover {
+      color: var(--phosphor);
+      border-color: var(--phosphor);
+    }
+
+    .btn.primary {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.07);
+    }
+
+    .btn.primary:hover {
+      background: rgba(125, 249, 177, 0.14);
+      box-shadow: 0 0 18px rgba(125, 249, 177, 0.18);
+    }
+
+    .btn.danger {
+      border-color: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Right column (nav grid) */
+    .sidepanel {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel-card {
+      padding: 20px 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .panel-card h3 {
+      margin: 0 0 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.25em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navgrid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .navbtn {
+      aspect-ratio: 1;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-dim);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .navbtn:hover {
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+
+    .navbtn.answered {
+      border-color: var(--phosphor-dim);
+      color: var(--phosphor);
+      background: rgba(125, 249, 177, 0.05);
+    }
+
+    .navbtn.correct {
+      border-color: var(--phosphor);
+      color: var(--ink);
+      background: var(--phosphor);
+      font-weight: 600;
+    }
+
+    .navbtn.wrong {
+      border-color: var(--ruby);
+      color: #fff;
+      background: rgba(255, 107, 107, 0.85);
+      font-weight: 600;
+    }
+
+    .navbtn.current {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(244, 185, 66, 0.08);
+      box-shadow: 0 0 10px rgba(244, 185, 66, 0.18);
+    }
+
+    .navbtn.current.correct,
+    .navbtn.current.wrong,
+    .navbtn.current.answered {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      margin-top: 14px;
+      font-size: 10.5px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .legend .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip-sq {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--border);
+      display: inline-block;
+    }
+
+    .chip-sq.answered {
+      border-color: var(--phosphor-dim);
+      background: rgba(125, 249, 177, 0.2);
+    }
+
+    .chip-sq.current {
+      border-color: var(--amber);
+      background: rgba(244, 185, 66, 0.25);
+    }
+
+    /* ======= DASHBOARD ======= */
+    .dash {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 38px;
+      padding: 40px 0 48px;
+    }
+
+    .score-card {
+      padding: 44px 44px 40px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        180deg,
+        var(--surface) 0%,
+        var(--bg-2) 100%
+      );
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at 100% 0%,
+        rgba(125, 249, 177, 0.15) 0%,
+        transparent 55%
+      );
+      pointer-events: none;
+    }
+
+    .score-card .verdict {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 90, "wght" 300;
+      font-size: clamp(72px, 11vw, 156px);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+
+    .score-card .verdict em {
+      font-style: italic;
+      font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 300;
+      color: var(--phosphor);
+      text-shadow: 0 0 26px rgba(125, 249, 177, 0.28);
+    }
+
+    .score-big {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .score-big .num {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 20, "wght" 400;
+      font-size: clamp(52px, 7vw, 82px);
+      color: var(--phosphor);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-big .slash {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 20, "wght" 300;
+      font-size: clamp(38px, 5vw, 58px);
+      color: var(--text-faint);
+    }
+
+    .score-big .den {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 72, "SOFT" 20, "wght" 400;
+      font-size: clamp(28px, 3vw, 40px);
+      color: var(--text-dim);
+    }
+
+    .score-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 36px;
+      padding-top: 22px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .stat .label {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .stat .val {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 72, "SOFT" 40, "wght" 400;
+      font-size: 28px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat .val.good {
+      color: var(--phosphor);
+    }
+
+    .stat .val.bad {
+      color: var(--ruby);
+    }
+
+    .stat .val.warn {
+      color: var(--amber);
+    }
+
+    /* Chapter bars */
+    .chapters {
+      padding: 28px 28px 24px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chapters h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 48, "SOFT" 50, "wght" 500;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .chapter-row {
+      display: grid;
+      grid-template-columns: 26px 1fr 72px;
+      gap: 14px;
+      align-items: center;
+      font-size: 11.5px;
+    }
+
+    .chapter-row .chnum {
+      color: var(--text-faint);
+      font-variant-numeric: tabular-nums;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .chapter-row .chname {
+      color: var(--text);
+      font-size: 12.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chbar {
+      height: 6px;
+      background: var(--border);
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .chbar .fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: linear-gradient(
+        90deg,
+        var(--phosphor-dim),
+        var(--phosphor)
+      );
+      transition: width 1.2s cubic-bezier(0.2, 0.9, 0.2, 1);
+      box-shadow: 0 0 8px rgba(125, 249, 177, 0.35);
+    }
+
+    .chbar .fill.zero {
+      background: var(--border);
+      box-shadow: none;
+    }
+
+    .chbar .fill.low {
+      background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+      box-shadow: 0 0 8px rgba(244, 185, 66, 0.3);
+    }
+
+    .chbar .fill.fail {
+      background: linear-gradient(90deg, #a44, var(--ruby));
+      box-shadow: 0 0 8px rgba(255, 107, 107, 0.3);
+    }
+
+    .chapter-row .pct {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--text-dim);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .chapter-row .pct.good {
+      color: var(--phosphor);
+    }
+
+    .chapter-row .pct.warn {
+      color: var(--amber);
+    }
+
+    .chapter-row .pct.bad {
+      color: var(--ruby);
+    }
+
+    /* Review list */
+    .review {
+      margin-top: 32px;
+      padding: 32px 36px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .review-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 60, "SOFT" 50, "wght" 500;
+      font-size: 24px;
+      letter-spacing: -0.01em;
+    }
+
+    .filters {
+      display: flex;
+      gap: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .filter {
+      font: inherit;
+      font-size: 10.5px;
+      padding: 7px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--text-dim);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter:hover {
+      color: var(--text);
+    }
+
+    .filter.active {
+      background: var(--phosphor);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .rev-q {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .rev-q:hover {
+      border-color: var(--border-hi);
+    }
+
+    .rev-q.ok {
+      border-left: 2px solid var(--phosphor);
+    }
+
+    .rev-q.ok::after {
+      content: "✓";
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      color: var(--phosphor);
+      font-size: 14px;
+    }
+
+    .rev-q.bad {
+      border-left: 2px solid var(--ruby);
+    }
+
+    .rev-q.bad::after {
+      content: "✕";
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      color: var(--ruby);
+      font-size: 14px;
+    }
+
+    .rev-q.skip {
+      border-left: 2px solid var(--text-faint);
+    }
+
+    .rev-q.skip::after {
+      content: "—";
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      color: var(--text-faint);
+      font-size: 16px;
+    }
+
+    .rev-q .top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .rev-q .qt {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 36, "SOFT" 40, "wght" 400;
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.35;
+      padding-right: 20px;
+    }
+
+    .rev-q .ans {
+      display: flex;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .rev-q .ans b {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .rev-q .ans .your {
+      color: var(--ruby);
+      font-weight: 500;
+    }
+
+    .rev-q.ok .ans .your {
+      color: var(--phosphor);
+    }
+
+    /* ======= Shared utils ======= */
+    .dash-foot {
+      display: flex;
+      gap: 16px;
+      justify-content: flex-end;
+      padding: 28px 0;
+    }
+
+    /* ASCII deco */
+    .ascii-divider {
+      color: var(--text-faint);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 12px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Fade-in on mount */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    .fade-in[style*="--d:1"] { animation-delay: 0.08s; }
+    .fade-in[style*="--d:2"] { animation-delay: 0.16s; }
+    .fade-in[style*="--d:3"] { animation-delay: 0.24s; }
+    .fade-in[style*="--d:4"] { animation-delay: 0.32s; }
+    .fade-in[style*="--d:5"] { animation-delay: 0.40s; }
+
+    @keyframes enter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Footer */
+    footer {
+      padding: 22px 0;
+      border-top: 1px dashed var(--border);
+      color: var(--text-faint);
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer span.hi {
+      color: var(--text-dim);
+    }
+
+    /* Modal (confirm submit) */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 6, 0.82);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      animation: fadein 0.2s ease forwards;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal {
+      width: min(520px, 92vw);
+      padding: 36px 38px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      position: relative;
+    }
+
+    .modal::before,
+    .modal::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--phosphor);
+    }
+
+    .modal::before {
+      top: -1px;
+      left: -1px;
+      border-right: 0;
+      border-bottom: 0;
+    }
+
+    .modal::after {
+      bottom: -1px;
+      right: -1px;
+      border-left: 0;
+      border-top: 0;
+    }
+
+    .modal h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 72, "SOFT" 60, "wght" 500;
+      font-size: 28px;
+      letter-spacing: -0.01em;
+    }
+
+    .modal p {
+      color: var(--text-dim);
+      font-size: 12.5px;
+      line-height: 1.65;
+      margin: 0 0 20px;
+    }
+
+    .modal .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      padding: 18px 0;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 22px;
+    }
+
+    .modal .summary .stat .val {
+      font-size: 26px;
+    }
+
+    .modal .actions {
+      padding-top: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .exam {
+        grid-template-columns: 1fr;
+      }
+      .sidepanel {
+        order: -1;
+      }
+      .dash {
+        grid-template-columns: 1fr;
+      }
+      .options {
+        grid-template-columns: 1fr;
+      }
+      .score-meta {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .statusbar {
+        font-size: 9.5px;
+        gap: 10px;
+        grid-template-columns: auto 1fr auto;
+      }
+      .hero-meta {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+      .qpanel {
+        padding: 24px 22px;
+      }
+      .exam-topbar {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .timer {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+    // ============== DATA ==============
+    const CHAPTERS = {
+      1: "Introduction to Database Systems",
+      2: "The Entity-Relationship Model",
+      3: "Introduction to SQL and Relational Concepts",
+      4: "Constraints and Data Manipulation",
+      5: "Boolean Operators and Functions in SQL",
+      6: "Database Normalization",
+      7: "BCNF and JOIN Operations",
+      8: "Storage and Query Processing",
+      9: "Transaction Management",
+      10: "Database Recovery",
+      11: "Non-Relational Database Systems",
+    };
+
+    // type: "mcq" (4 options) or "tf" (2 options — True/False, A = True, B = False)
+    const Q = (q, o, a, ch, type = "mcq") => ({ q, o, a, ch, type });
+    const TF = (q, a, ch) => Q(q, ["True", "False"], a ? "A" : "B", ch, "tf");
+
+    // ===============================================================
+    // COMPLETE QUESTION BANK — CSTE2205 · Introduction to Database SQL
+    // Source: MCQ_Question_Bank.pdf (Dr. Husam Salah Mahdi, HOD AI Dep.)
+    // 80 MCQ + 30 True/False  =  110 questions across 11 chapters
+    // ===============================================================
+    const BANK = [
+      // ---------- Chapter 1: Introduction to Database Systems ----------
+      Q("Which of the following is NOT a problem associated with traditional file processing systems?",
+        ["Data redundancy", "Data inconsistency", "Data independence", "Difficulty in accessing data"], "C", 1),
+      Q("The three-level architecture (ANSI-SPARC) includes all of the following EXCEPT:",
+        ["External level", "Conceptual level", "Physical level", "Application level"], "D", 1),
+      Q("Which type of data independence allows changing the conceptual schema without affecting external schemas?",
+        ["Physical data independence", "Logical data independence", "Schema independence", "View independence"], "B", 1),
+      Q("The ability to change the internal schema without changing the conceptual schema is called:",
+        ["Logical data independence", "Physical data independence", "Data abstraction", "Data encapsulation"], "B", 1),
+      Q("Which component of DBMS is responsible for ensuring that only authorized users can access the database?",
+        ["Query processor", "Storage manager", "Security manager", "Transaction manager"], "C", 1),
+      Q("The role of a DBA does NOT include:",
+        ["Schema definition", "Writing application programs", "Granting authorization", "Backup and recovery"], "B", 1),
+      Q("Which data model represents data as a tree structure with parent-child relationships?",
+        ["Relational model", "Network model", "Hierarchical model", "Object-oriented model"], "C", 1),
+      TF("A database is always stored in a single file on the computer.", false, 1),
+      TF("The conceptual level describes how data is physically stored on disk.", false, 1),
+      TF("Data redundancy in file systems can lead to data inconsistency.", true, 1),
+
+      // ---------- Chapter 2: The Entity-Relationship Model ----------
+      Q("In an ER diagram, a rectangle represents:",
+        ["Attribute", "Entity", "Relationship", "Key"], "B", 2),
+      Q("Which type of attribute can have multiple values for a single entity?",
+        ["Simple attribute", "Composite attribute", "Multi-valued attribute", "Derived attribute"], "C", 2),
+      Q("An attribute whose value can be calculated from other attributes is called:",
+        ["Composite attribute", "Multi-valued attribute", "Derived attribute", "Key attribute"], "C", 2),
+      Q("A Many-to-Many (M:N) relationship is resolved by creating:",
+        ["A foreign key", "A junction table", "A composite key", "A weak entity"], "B", 2),
+      Q("Which of the following is TRUE about a weak entity?",
+        ["It has its own primary key", "It can exist independently",
+         "It depends on a strong entity for identification", "It is represented by a single rectangle"], "C", 2),
+      Q("The partial key of a weak entity is also called:",
+        ["Primary key", "Foreign key", "Discriminator", "Candidate key"], "C", 2),
+      Q("In a 1:N relationship between Department and Employee, the foreign key should be placed in:",
+        ["Department table", "Employee table", "A new junction table", "Both tables"], "B", 2),
+      Q("A Table Instance Chart (TIC) is used for:",
+        ["Creating indexes", "Verifying database design with sample data",
+         "Defining constraints", "Optimizing queries"], "B", 2),
+      TF("A composite attribute cannot be divided into smaller parts.", false, 2),
+      TF("Total participation means every entity must participate in the relationship.", true, 2),
+      TF("A weak entity is represented by a double rectangle in ER diagrams.", true, 2),
+
+      // ---------- Chapter 3: Introduction to SQL and Relational Concepts ----------
+      Q("Which SQL command category does CREATE TABLE belong to?",
+        ["DML", "DDL", "DCL", "TCL"], "B", 3),
+      Q("The number of attributes in a relation is called:",
+        ["Cardinality", "Degree", "Domain", "Tuple"], "B", 3),
+      Q("A row in a relational table is called:",
+        ["Attribute", "Domain", "Tuple", "Degree"], "C", 3),
+      Q("Which key uniquely identifies each row and cannot contain NULL values?",
+        ["Foreign key", "Candidate key", "Super key", "Primary key"], "D", 3),
+      Q("The relational operator that selects specific columns is:",
+        ["Selection (σ)", "Projection (π)", "Union (∪)", "Join (⋈)"], "B", 3),
+      Q("Which data type is used to store variable-length character strings?",
+        ["CHAR", "VARCHAR", "TEXT", "INT"], "B", 3),
+      Q("The GRANT and REVOKE commands belong to which SQL category?",
+        ["DDL", "DML", "DCL", "TCL"], "C", 3),
+      TF("A foreign key must reference a primary key in another table.", true, 3),
+      TF("A table can have multiple primary keys.", false, 3),
+      TF("The cardinality of a relation refers to the number of tuples (rows).", true, 3),
+
+      // ---------- Chapter 4: Constraints and Data Manipulation ----------
+      Q("Which constraint ensures that a column cannot have NULL values?",
+        ["UNIQUE", "CHECK", "NOT NULL", "DEFAULT"], "C", 4),
+      Q("What happens when ON DELETE CASCADE is specified for a foreign key?",
+        ["The deletion is prevented", "The foreign key is set to NULL",
+         "Related rows are automatically deleted", "An error message is displayed"], "C", 4),
+      Q("Which SQL statement is used to modify existing data in a table?",
+        ["INSERT", "UPDATE", "ALTER", "MODIFY"], "B", 4),
+      Q("The difference between DELETE and DROP is:",
+        ["DELETE removes rows; DROP removes the table",
+         "DELETE removes the table; DROP removes rows",
+         "They are the same", "DELETE is faster than DROP"], "A", 4),
+      Q("Which clause is used to sort the results of a SELECT query?",
+        ["GROUP BY", "HAVING", "ORDER BY", "SORT BY"], "C", 4),
+      Q("To select only unique values from a column, you use:",
+        ["UNIQUE", "DISTINCT", "DIFFERENT", "SINGLE"], "B", 4),
+      Q("Which constraint is a combination of NOT NULL and UNIQUE?",
+        ["CHECK", "FOREIGN KEY", "PRIMARY KEY", "DEFAULT"], "C", 4),
+      TF("The UPDATE statement without a WHERE clause will update all rows in the table.", true, 4),
+      TF("A CHECK constraint can reference columns from other tables.", false, 4),
+      TF("ON UPDATE CASCADE automatically updates foreign key values when the primary key changes.", true, 4),
+
+      // ---------- Chapter 5: Boolean Operators and Functions in SQL ----------
+      Q("In the LIKE operator, which wildcard matches zero or more characters?",
+        ["_", "%", "*", "?"], "B", 5),
+      Q("Which operator checks if a value falls within a specified range (inclusive)?",
+        ["IN", "LIKE", "BETWEEN", "EXISTS"], "C", 5),
+      Q("The aggregate function that returns the total number of rows is:",
+        ["SUM()", "COUNT()", "TOTAL()", "NUM()"], "B", 5),
+      Q("Which clause is used to filter groups after GROUP BY?",
+        ["WHERE", "HAVING", "FILTER", "GROUP FILTER"], "B", 5),
+      Q("What is the correct order of SQL clauses in a SELECT statement?",
+        ["SELECT, FROM, GROUP BY, WHERE, HAVING, ORDER BY",
+         "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY",
+         "SELECT, FROM, WHERE, HAVING, GROUP BY, ORDER BY",
+         "SELECT, WHERE, FROM, GROUP BY, HAVING, ORDER BY"], "B", 5),
+      Q("The expression Name LIKE '_a%' matches names where:",
+        ["The first character is 'a'", "The second character is 'a'",
+         "The name contains 'a'", "The name ends with 'a'"], "B", 5),
+      Q("Which function returns the current date and time?",
+        ["DATE()", "TIME()", "NOW()", "CURRENT()"], "C", 5),
+      Q("To check if a value is NULL, you should use:",
+        ["= NULL", "== NULL", "IS NULL", "EQUALS NULL"], "C", 5),
+      TF("The WHERE clause is used to filter groups, while HAVING filters individual rows.", false, 5),
+      TF("AVG() function ignores NULL values in its calculation.", true, 5),
+      TF("The NOT operator reverses the result of a Boolean expression.", true, 5),
+
+      // ---------- Chapter 6: Database Normalization ----------
+      Q("Which anomaly occurs when deleting data unintentionally removes other data?",
+        ["Insertion anomaly", "Update anomaly", "Deletion anomaly", "Modification anomaly"], "C", 6),
+      Q("A relation is in 1NF if:",
+        ["There are no partial dependencies", "All attributes contain atomic values",
+         "There are no transitive dependencies", "All determinants are superkeys"], "B", 6),
+      Q("Partial dependency exists when a non-key attribute depends on:",
+        ["The entire primary key", "Part of a composite primary key",
+         "Another non-key attribute", "A foreign key"], "B", 6),
+      Q("A relation is in 3NF if it is in 2NF and has no:",
+        ["Partial dependencies", "Transitive dependencies",
+         "Multi-valued dependencies", "Functional dependencies"], "B", 6),
+      Q("If X → Y and Y → Z, then X → Z. This is known as:",
+        ["Reflexivity", "Augmentation", "Transitivity", "Union"], "C", 6),
+      Q("Which of the following is NOT one of Armstrong's axioms?",
+        ["Reflexivity", "Augmentation", "Transitivity", "Decomposition"], "D", 6),
+      Q("In the functional dependency Student_ID → Student_Name, which is the determinant?",
+        ["Student_Name", "Student_ID", "Both", "Neither"], "B", 6),
+      TF("A relation in 3NF is always in 2NF.", true, 6),
+      TF("Normalization always improves query performance.", false, 6),
+      TF("Update anomaly occurs when the same data must be updated in multiple places.", true, 6),
+
+      // ---------- Chapter 7: BCNF and JOIN Operations ----------
+      Q("A relation is in BCNF if for every functional dependency X → Y:",
+        ["X is a primary key", "X is a superkey",
+         "Y is a prime attribute", "X is a foreign key"], "B", 7),
+      Q("Which JOIN returns only the matching rows from both tables?",
+        ["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "FULL OUTER JOIN"], "C", 7),
+      Q("LEFT JOIN returns:",
+        ["Only matching rows",
+         "All rows from left table and matching rows from right table",
+         "All rows from right table and matching rows from left table",
+         "All rows from both tables"], "B", 7),
+      Q("A table joined with itself is called:",
+        ["Cross join", "Natural join", "Self join", "Outer join"], "C", 7),
+      Q("Which join algorithm builds a hash table on the smaller table?",
+        ["Nested loop join", "Sort-merge join", "Hash join", "Index join"], "C", 7),
+      Q("FULL OUTER JOIN returns:",
+        ["Only matching rows", "All rows from left table only",
+         "All rows from right table only", "All rows from both tables"], "D", 7),
+      Q("A decomposition is lossless if:",
+        ["No data is lost when tables are joined back",
+         "All functional dependencies are preserved",
+         "The result is in BCNF", "No redundancy exists"], "A", 7),
+      TF("Every relation in BCNF is also in 3NF.", true, 7),
+      TF("BCNF decomposition always preserves all functional dependencies.", false, 7),
+      TF("CROSS JOIN returns the Cartesian product of two tables.", true, 7),
+
+      // ---------- Chapter 8: Storage and Query Processing ----------
+      Q("RAID 1 provides data protection through:",
+        ["Striping", "Mirroring", "Parity", "Compression"], "B", 8),
+      Q("Which RAID level combines striping with distributed parity?",
+        ["RAID 0", "RAID 1", "RAID 5", "RAID 10"], "C", 8),
+      Q("A B-tree index is particularly efficient for:",
+        ["Exact match queries only", "Range queries", "Full table scans", "Unordered data"], "B", 8),
+      Q("Which type of index physically orders the data in the table?",
+        ["Secondary index", "Non-clustered index", "Clustered index", "Hash index"], "C", 8),
+      Q("The query optimizer's main goal is to:",
+        ["Parse the SQL query", "Check syntax errors",
+         "Choose the most efficient execution plan", "Store query results"], "C", 8),
+      Q("Static hashing has which disadvantage?",
+        ["Complex implementation", "Fixed number of buckets",
+         "Slow access time", "Cannot handle duplicates"], "B", 8),
+      Q("The first step in query processing is:",
+        ["Optimization", "Execution", "Parsing", "Result retrieval"], "C", 8),
+      TF("RAID 0 provides no fault tolerance.", true, 8),
+      TF("A table can have multiple clustered indexes.", false, 8),
+      TF("Hash indexes are efficient for range queries.", false, 8),
+
+      // ---------- Chapter 9: Transaction Management ----------
+      Q("Which ACID property ensures that a transaction is either fully completed or fully rolled back?",
+        ["Atomicity", "Consistency", "Isolation", "Durability"], "A", 9),
+      Q("The ACID property that ensures committed changes are permanent is:",
+        ["Atomicity", "Consistency", "Isolation", "Durability"], "D", 9),
+      Q("When a transaction reads data written by an uncommitted transaction, it is called:",
+        ["Lost update", "Dirty read", "Unrepeatable read", "Phantom read"], "B", 9),
+      Q("In Two-Phase Locking (2PL), during the shrinking phase:",
+        ["Locks are acquired", "Locks are released",
+         "Both acquiring and releasing are allowed", "No lock operations are performed"], "B", 9),
+      Q("A Shared Lock (S) is used for:",
+        ["Writing data", "Reading data", "Deleting data", "Updating data"], "B", 9),
+      Q("When two transactions are waiting for each other to release locks, it is called:",
+        ["Starvation", "Livelock", "Deadlock", "Lock conflict"], "C", 9),
+      Q("After a transaction fails, it enters which state before being rolled back?",
+        ["Active", "Partially committed", "Failed", "Aborted"], "C", 9),
+      TF("Two transactions can hold a Shared Lock on the same data item simultaneously.", true, 9),
+      TF("An Exclusive Lock allows other transactions to read the data.", false, 9),
+      TF("Isolation ensures that concurrent transactions do not interfere with each other.", true, 9),
+
+      // ---------- Chapter 10: Database Recovery ----------
+      Q("Which type of failure is caused by a power outage?",
+        ["Transaction failure", "System failure", "Media failure", "Application failure"], "B", 10),
+      Q("A log record typically contains all of the following EXCEPT:",
+        ["Transaction ID", "Old value", "New value", "User password"], "D", 10),
+      Q("In deferred update (No-Undo/Redo) recovery:",
+        ["Changes are written to the database before commit",
+         "Changes are written to the database only after commit",
+         "No logging is required", "Checkpoints are not used"], "B", 10),
+      Q("The purpose of a checkpoint is to:",
+        ["Start a new transaction", "Reduce recovery time",
+         "Create a backup", "Lock the database"], "B", 10),
+      Q("Immediate update recovery technique requires:",
+        ["Undo only", "Redo only", "Both Undo and Redo", "Neither Undo nor Redo"], "C", 10),
+      Q("Media failure refers to:",
+        ["Software bugs", "Disk crash or head damage", "Power failure", "Network issues"], "B", 10),
+      TF("Checkpoints require all active transactions to be completed before being created.", false, 10),
+      TF("The log must be written to stable storage before the database is updated.", true, 10),
+
+      // ---------- Chapter 11: Non-Relational Database Systems ----------
+      Q("Which NoSQL database type stores data as JSON documents?",
+        ["Key-value store", "Document database", "Column-family database", "Graph database"], "B", 11),
+      Q("Redis is an example of which NoSQL database type?",
+        ["Document database", "Key-value store", "Column-family database", "Graph database"], "B", 11),
+      Q("According to the CAP theorem, a distributed system can guarantee at most:",
+        ["One property", "Two properties", "Three properties", "All properties with trade-offs"], "B", 11),
+      Q("Which NoSQL database type is best for storing relationships and connections?",
+        ["Document database", "Key-value store", "Column-family database", "Graph database"], "D", 11),
+      Q("In the CAP theorem, 'P' stands for:",
+        ["Performance", "Partition tolerance", "Processing", "Persistence"], "B", 11),
+      Q("NoSQL databases typically follow which consistency model instead of ACID?",
+        ["BASIC", "BASE", "CORE", "SOLID"], "B", 11),
+      Q("Which NoSQL database is optimized for analytical queries on large datasets?",
+        ["MongoDB", "Redis", "Cassandra", "Neo4j"], "C", 11),
+      Q("Horizontal scaling means:",
+        ["Adding more powerful hardware", "Adding more servers/nodes",
+         "Increasing memory", "Upgrading CPU"], "B", 11),
+      Q("Which is NOT an advantage of NoSQL databases?",
+        ["Flexible schema", "Horizontal scalability",
+         "Complex JOIN operations", "High availability"], "C", 11),
+      TF("SQL databases are generally better for complex transactions with multiple JOINs.", true, 11),
+    ];
+
+    const ALL_QUESTIONS = BANK;
+
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const DURATION = 3 * 60 * 60; // 3 hours in seconds
+    const MARKS_PER_Q = 2;
+    const TOTAL_Q = ALL_QUESTIONS.length; // 110 (80 MCQ + 30 T/F)
+    const MAX_TOTAL = TOTAL_Q * MARKS_PER_Q; // 220
+
+    // ============== HELPERS ==============
+    const pad = (n) => String(n).padStart(2, "0");
+    const fmtTime = (s) => {
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+    };
+    const fmtDur = (s) => {
+      if (s < 60) return `${s}s`;
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${m}m ${pad(sec)}s`;
+    };
+
+    const gradeOf = (pct) => {
+      if (pct >= 90) return "Excellent";
+      if (pct >= 80) return "Very Good";
+      if (pct >= 70) return "Good";
+      if (pct >= 60) return "Pass";
+      if (pct >= 50) return "Marginal";
+      return "Fail";
+    };
+
+    const chapterCoverage = (pool = ALL_QUESTIONS) => {
+      const counts = {};
+      for (let i = 1; i <= 11; i++) counts[i] = 0;
+      pool.forEach((q) => (counts[q.ch] += 1));
+      return counts;
+    };
+
+    // ============== STATUSBAR ==============
+    function StatusBar({ phase }) {
+      const [now, setNow] = useState(new Date());
+      useEffect(() => {
+        const t = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(t);
+      }, []);
+      return (
+        <div className="statusbar">
+          <div className="left">
+            <img src="logo.png" alt="" className="statusbar-logo" />
+            <span><span className="dot" />SYS ONLINE</span>
+            <span>Al-Mustafa / CSTE2205</span>
+            <span>DB.SQL // 2025–2026</span>
+          </div>
+          <div className="mid">
+            {phase === "landing" && "◇ CONSOLE"}
+            {phase === "exam" && "◇ EXAM // LIVE"}
+            {phase === "results" && "◇ DASHBOARD"}
+          </div>
+          <div className="right">
+            <span>{now.toLocaleDateString("en-GB")}</span>
+            <span>{now.toLocaleTimeString("en-GB")}</span>
+            <span>UTC+03</span>
+          </div>
+        </div>
+      );
+    }
+
+    // ============== LANDING ==============
+    function LaunchPanel({ onStart }) {
+      const coverage = chapterCoverage();
+      const max = Math.max(...Object.values(coverage));
+      return (
+        <div className="launch fade-in" style={{ "--d": 1 }}>
+          <div className="launch-head">
+            <div className="launch-mark">
+              MCQ<br />
+              <em>Bank</em>
+            </div>
+            <div className="launch-badge">▸ 80 MCQ · 30 T/F</div>
+          </div>
+
+          <div className="launch-stats">
+            <div>
+              <span className="label">Questions</span>
+              <span className="val hi">{TOTAL_Q}</span>
+            </div>
+            <div>
+              <span className="label">Chapters</span>
+              <span className="val">11/11</span>
+            </div>
+            <div>
+              <span className="label">Per Q.</span>
+              <span className="val">2 pt</span>
+            </div>
+            <div>
+              <span className="label">Duration</span>
+              <span className="val">3 h</span>
+            </div>
+          </div>
+
+          <div>
+            <div
+              className="label"
+              style={{
+                color: "var(--text-faint)",
+                fontSize: 10,
+                letterSpacing: "0.22em",
+                textTransform: "uppercase",
+                paddingBottom: 10,
+              }}
+            >
+              ▸ CHAPTER DISTRIBUTION
+            </div>
+            <div className="launch-coverage" aria-hidden>
+              {Object.keys(coverage).map((k) => (
+                <div className="col" key={k} title={`Ch.${k}: ${coverage[k]} questions`}>
+                  <span>{k}</span>
+                  <div
+                    className="bar"
+                    style={{ height: `${(coverage[k] / max) * 100 || 6}%` }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            className="launch-cta"
+            onClick={onStart}
+            aria-label="Begin unified examination"
+          >
+            <div className="cta-label">
+              <span className="cta-primary">
+                Begin <em>Examination</em>
+              </span>
+              <span className="cta-sub">
+                {TOTAL_Q} questions · all 11 chapters · instant grading
+              </span>
+            </div>
+            <span className="cta-icon">→</span>
+          </button>
+        </div>
+      );
+    }
+
+    function Landing({ onStart }) {
+      return (
+        <>
+          <div className="hero">
+            <div className="hero-left">
+              <div className="crest fade-in">
+                <img src="logo.png" alt="Al-Mustafa University — Baghdad" />
+                <div className="crest-text">
+                  <span className="uni-en">Al-Mustafa University</span>
+                  <span className="uni-ar">جامعة المصطفى — بغداد</span>
+                  <span className="uni-sub">Department of Cybersecurity Engineering</span>
+                </div>
+              </div>
+              <div className="breadcrumbs fade-in" style={{ "--d": 1 }}>
+                CSTE2205 <span>///</span> DB.SQL <span>///</span>{" "}
+                <span>Bank 2026</span>
+              </div>
+              <h1 className="hero-title display-xl fade-in" style={{ "--d": 2 }}>
+                Question<br />
+                <em>Bank</em><span className="cursor" />
+              </h1>
+              <p className="hero-sub fade-in" style={{ "--d": 3 }}>
+                <b>Introduction to Database SQL</b> — the complete bank of{" "}
+                <b>{TOTAL_Q} questions</b> (80 MCQ + 30 True/False) compiled by
+                Dr. Husam Salah Mahdi, covering all eleven chapters from file
+                systems to NoSQL. Each question is worth <b>2 marks</b>; the
+                maximum score is <b>{MAX_TOTAL}</b>. Your answer is graded{" "}
+                <b>the instant</b> you pick — correct answers glow green, wrong
+                ones reveal the key in red.
+              </p>
+              <div className="hero-meta fade-in" style={{ "--d": 3 }}>
+                <div>
+                  <span className="label">Total Qs</span>
+                  <span className="val">{TOTAL_Q}</span>
+                </div>
+                <div>
+                  <span className="label">Per Q.</span>
+                  <span className="val">2 pt</span>
+                </div>
+                <div>
+                  <span className="label">Max</span>
+                  <span className="val">{MAX_TOTAL}</span>
+                </div>
+                <div>
+                  <span className="label">Duration</span>
+                  <span className="val">3 h</span>
+                </div>
+              </div>
+            </div>
+            <div className="hero-right">
+              <div className="label fade-in" style={{ paddingBottom: 6 }}>
+                ▸ LAUNCH UNIFIED EXAM
+              </div>
+              <LaunchPanel onStart={onStart} />
+            </div>
+          </div>
+
+          <div
+            className="ascii-divider fade-in"
+            style={{ "--d": 4 }}
+            aria-hidden
+          >
+            ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+          </div>
+
+          <div className="tips fade-in" style={{ "--d": 5 }}>
+            <span><span className="kbd">A</span><span className="kbd">B</span><span className="kbd">C</span><span className="kbd">D</span> select answer</span>
+            <span><span className="kbd">←</span><span className="kbd">→</span> navigate</span>
+            <span><span className="kbd">S</span> skip</span>
+            <span><span className="kbd">Enter</span> submit</span>
+          </div>
+        </>
+      );
+    }
+
+    // ============== EXAM ==============
+    function Exam({ onSubmit, onAbort }) {
+      // Shuffle the combined pool ONCE for this session.
+      const [questions] = useState(() => shuffle(ALL_QUESTIONS));
+      const [answers, setAnswers] = useState(() => Array(questions.length).fill(null));
+      const [idx, setIdx] = useState(0);
+      const [secLeft, setSecLeft] = useState(DURATION);
+      const [startTs] = useState(() => Date.now());
+      const [confirmOpen, setConfirmOpen] = useState(false);
+
+      // Timer
+      useEffect(() => {
+        if (confirmOpen) return;
+        const t = setInterval(() => {
+          setSecLeft((s) => {
+            if (s <= 1) {
+              clearInterval(t);
+              setTimeout(() => handleSubmit(), 120);
+              return 0;
+            }
+            return s - 1;
+          });
+        }, 1000);
+        return () => clearInterval(t);
+        // eslint-disable-next-line
+      }, [confirmOpen]);
+
+      const q = questions[idx];
+      const answered = answers.filter((a) => a !== null).length;
+      const correctCount = answers.filter((a, i) => a && a === questions[i].a).length;
+      const wrongCount = answers.filter((a, i) => a && a !== questions[i].a).length;
+      const locked = answers[idx] !== null;
+      const isCorrect = locked && answers[idx] === q.a;
+
+      const select = useCallback(
+        (letter) => {
+          setAnswers((prev) => {
+            // Lock: don't allow re-selection once an answer is picked.
+            if (prev[idx] !== null) return prev;
+            const nx = [...prev];
+            nx[idx] = letter;
+            return nx;
+          });
+        },
+        [idx]
+      );
+
+      const nextQ = useCallback(
+        () => setIdx((i) => Math.min(questions.length - 1, i + 1)),
+        [questions.length]
+      );
+      const prevQ = useCallback(() => setIdx((i) => Math.max(0, i - 1)), []);
+      const skip = useCallback(() => {
+        // Skip: leave unanswered AND advance. Does not overwrite a locked answer.
+        nextQ();
+      }, [nextQ]);
+
+      const handleSubmit = () => {
+        const elapsed = Math.round((Date.now() - startTs) / 1000);
+        onSubmit({ questions, answers, elapsed });
+      };
+
+      // Keyboard
+      useEffect(() => {
+        const onKey = (e) => {
+          if (confirmOpen) {
+            if (e.key === "Escape") setConfirmOpen(false);
+            return;
+          }
+          const k = e.key.toLowerCase();
+          if (["a", "b", "c", "d"].includes(k)) {
+            // Don't let T/F questions accept C or D as picks.
+            const letter = k.toUpperCase();
+            const maxIdx = questions[idx].o.length - 1;
+            if ("ABCD".indexOf(letter) <= maxIdx) {
+              e.preventDefault();
+              select(letter);
+            }
+          } else if (e.key === "ArrowRight" || e.key === "]") {
+            e.preventDefault();
+            nextQ();
+          } else if (e.key === "ArrowLeft" || e.key === "[") {
+            e.preventDefault();
+            prevQ();
+          } else if (k === "s") {
+            e.preventDefault();
+            skip();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (locked && idx < questions.length - 1) nextQ();
+            else setConfirmOpen(true);
+          } else if (e.key === "Escape") {
+            onAbort();
+          }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, [select, nextQ, prevQ, skip, confirmOpen, onAbort, locked, idx, questions.length]);
+
+      const timerClass =
+        secLeft < 60 ? "timer crit" : secLeft < 5 * 60 ? "timer warn" : "timer";
+
+      return (
+        <>
+          <div className="exam">
+            <div className="exam-main">
+              <div className="exam-topbar fade-in">
+                <div className="sample-id">
+                  LIVE <em>∞</em>
+                </div>
+                <div className="progress">
+                  <div className="row">
+                    <span className="label">Progress</span>
+                    <span>
+                      <span className="mono-hi">{answered}</span> / {questions.length}
+                      <span style={{ color: "var(--phosphor-dim)", marginLeft: 10 }}>
+                        ✓ {correctCount}
+                      </span>
+                      <span style={{ color: "var(--ruby)", marginLeft: 6 }}>
+                        ✗ {wrongCount}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="progress-bar">
+                    <div
+                      className="fill"
+                      style={{ width: `${(answered / questions.length) * 100}%` }}
+                    />
+                  </div>
+                </div>
+                <div className={timerClass} title="Time remaining">
+                  {fmtTime(secLeft)}
+                </div>
+              </div>
+
+              <div className="qpanel fade-in" style={{ "--d": 1 }} key={idx}>
+                <div className="qchapter">
+                  <span className="chip">CH.{q.ch}</span>
+                  {q.type === "tf" && <span className="chip tf">TRUE / FALSE</span>}
+                  <span className="chnum">{CHAPTERS[q.ch]}</span>
+                </div>
+                <div className="qnum">
+                  Q<em>{String(idx + 1).padStart(2, "0")}</em>
+                  <span
+                    style={{
+                      color: "var(--text-faint)",
+                      fontSize: 18,
+                      marginLeft: 6,
+                    }}
+                  >
+                    / {questions.length}
+                  </span>
+                </div>
+                <div className="qtext">{q.q}</div>
+                <div className="options">
+                  {q.o.map((opt, i) => {
+                    const letter = "ABCD"[i];
+                    const chosen = answers[idx];
+                    const isKey = letter === q.a;
+                    const isPick = chosen === letter;
+                    let cls = "opt";
+                    if (!locked) {
+                      if (isPick) cls += " selected";
+                    } else {
+                      cls += " locked";
+                      if (isPick && isKey) cls += " correct";
+                      else if (isPick && !isKey) cls += " wrong";
+                      else if (!isPick && isKey) cls += " reveal";
+                      else cls += " dim";
+                    }
+                    return (
+                      <button
+                        key={letter}
+                        className={cls}
+                        onClick={() => select(letter)}
+                        disabled={locked}
+                      >
+                        <span className="letter">{letter}</span>
+                        <span>{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {locked && (
+                  <div className={`feedback ${isCorrect ? "ok" : "no"}`} key={`fb-${idx}`}>
+                    <span className="glyph">{isCorrect ? "✓" : "✗"}</span>
+                    <div className="msg">
+                      {isCorrect ? (
+                        <>
+                          <b>Correct.</b>
+                          <span className="sub">
+                            +{MARKS_PER_Q} marks · Chapter {q.ch}:{" "}
+                            {CHAPTERS[q.ch]}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <b>Incorrect.</b>
+                          <span className="sub">
+                            You chose
+                            <span className="key" style={{ color: "var(--ruby)" }}>
+                              {answers[idx]}
+                            </span>
+                            · Correct answer is
+                            <span className="key">{q.a}</span>—{" "}
+                            {q.o["ABCD".indexOf(q.a)]}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <div className="next-hint">
+                      {idx < questions.length - 1 ? (
+                        <>
+                          NEXT <span className="kbd">→</span>
+                        </>
+                      ) : (
+                        <>
+                          DONE <span className="kbd">Enter</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="actions">
+                <div className="left">
+                  <button className="btn ghost" onClick={prevQ} disabled={idx === 0}>
+                    ← Prev
+                  </button>
+                  <button className="btn ghost" onClick={skip} disabled={locked}>
+                    Skip
+                  </button>
+                </div>
+                <div className="right">
+                  <button
+                    className="btn"
+                    onClick={nextQ}
+                    disabled={idx === questions.length - 1}
+                  >
+                    Next →
+                  </button>
+                  <button
+                    className="btn primary"
+                    onClick={() => setConfirmOpen(true)}
+                  >
+                    Finalize Submission
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside className="sidepanel">
+              <div className="panel-card fade-in" style={{ "--d": 2 }}>
+                <h3>
+                  <span>Navigation</span>
+                  <span style={{ color: "var(--phosphor)" }}>
+                    {String(idx + 1).padStart(2, "0")}/{questions.length}
+                  </span>
+                </h3>
+                <div className="navgrid">
+                  {questions.map((qq, i) => {
+                    let cls = "navbtn";
+                    if (answers[i]) {
+                      cls += answers[i] === qq.a ? " correct" : " wrong";
+                    }
+                    if (i === idx) cls += " current";
+                    return (
+                      <button
+                        key={i}
+                        className={cls}
+                        onClick={() => setIdx(i)}
+                        title={`Go to Q${i + 1}`}
+                      >
+                        {i + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="legend">
+                  <div className="row">
+                    <span className="chip-sq" style={{ background: "var(--phosphor)", borderColor: "var(--phosphor)" }} /> CORRECT
+                  </div>
+                  <div className="row">
+                    <span className="chip-sq" style={{ background: "rgba(255, 107, 107, 0.85)", borderColor: "var(--ruby)" }} /> WRONG
+                  </div>
+                  <div className="row">
+                    <span className="chip-sq current" /> CURRENT
+                  </div>
+                  <div className="row">
+                    <span className="chip-sq" /> UNATTEMPTED
+                  </div>
+                </div>
+              </div>
+
+              <div className="panel-card fade-in" style={{ "--d": 3 }}>
+                <h3>Session</h3>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 14,
+                    fontSize: 11.5,
+                  }}
+                >
+                  <div>
+                    <div className="label" style={{ marginBottom: 4 }}>Start</div>
+                    <div style={{ fontVariantNumeric: "tabular-nums" }}>
+                      {new Date(startTs).toLocaleTimeString("en-GB")}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="label" style={{ marginBottom: 4 }}>Elapsed</div>
+                    <div style={{ fontVariantNumeric: "tabular-nums", color: "var(--phosphor)" }}>
+                      {fmtDur(DURATION - secLeft)}
+                    </div>
+                  </div>
+                  <div style={{ gridColumn: "1 / 3" }}>
+                    <div className="label" style={{ marginBottom: 4 }}>Hints</div>
+                    <div style={{ color: "var(--text-dim)", lineHeight: 1.6 }}>
+                      Press <span className="kbd">A</span>–<span className="kbd">D</span>{" "}
+                      to pick, arrows to move, <span className="kbd">Enter</span> to finalize.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                className="btn ghost fade-in"
+                style={{ "--d": 4, justifyContent: "center", width: "100%" }}
+                onClick={onAbort}
+              >
+                ← Abort to Console
+              </button>
+            </aside>
+          </div>
+
+          {confirmOpen && (
+            <div
+              className="modal-bg"
+              onClick={(e) => e.target === e.currentTarget && setConfirmOpen(false)}
+            >
+              <div className="modal">
+                <h3>Finalize submission?</h3>
+                <p>
+                  Once finalized, the console will open the results dashboard
+                  with your per-chapter breakdown. You answered{" "}
+                  <b style={{ color: "var(--phosphor)" }}>{answered}</b> of{" "}
+                  <b>{questions.length}</b> questions — <b>{correctCount}</b>{" "}
+                  correct, <b>{wrongCount}</b> wrong. Unanswered questions
+                  count as <span style={{ color: "var(--ruby)" }}>0</span>.
+                </p>
+                <div className="summary">
+                  <div className="stat">
+                    <span className="label">Correct</span>
+                    <span className="val good">{correctCount}</span>
+                  </div>
+                  <div className="stat">
+                    <span className="label">Wrong</span>
+                    <span className="val warn">{wrongCount}</span>
+                  </div>
+                  <div className="stat">
+                    <span className="label">Remaining</span>
+                    <span className="val">{questions.length - answered}</span>
+                  </div>
+                  <div className="stat">
+                    <span className="label">Time used</span>
+                    <span className="val">{fmtDur(DURATION - secLeft)}</span>
+                  </div>
+                </div>
+                <div
+                  className="actions"
+                  style={{ justifyContent: "flex-end", gap: 10 }}
+                >
+                  <button
+                    className="btn ghost"
+                    onClick={() => setConfirmOpen(false)}
+                  >
+                    Keep answering
+                  </button>
+                  <button className="btn primary" onClick={handleSubmit}>
+                    Submit &amp; Grade →
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    // ============== DASHBOARD ==============
+    function Dashboard({ questions, answers, elapsed, onRetry, onPickNew }) {
+      const rows = questions.map((q, i) => ({
+        i,
+        q,
+        given: answers[i],
+        correct: answers[i] === q.a,
+        skipped: answers[i] === null,
+      }));
+
+      const correct = rows.filter((r) => r.correct).length;
+      const wrong = rows.filter((r) => !r.skipped && !r.correct).length;
+      const skipped = rows.filter((r) => r.skipped).length;
+
+      // Each correct = 2 marks, sum all. Max = TOTAL_Q × MARKS_PER_Q
+      const marks = correct * MARKS_PER_Q;
+      const pct = Math.round((marks / MAX_TOTAL) * 100);
+      const grade = gradeOf(pct);
+
+      // Per-chapter stats
+      const byCh = {};
+      for (let ch = 1; ch <= 11; ch++) byCh[ch] = { total: 0, correct: 0 };
+      rows.forEach((r) => {
+        byCh[r.q.ch].total += 1;
+        if (r.correct) byCh[r.q.ch].correct += 1;
+      });
+
+      // Animate score number
+      const [animNum, setAnimNum] = useState(0);
+      useEffect(() => {
+        let raf;
+        const start = performance.now();
+        const dur = 1200;
+        const step = (t) => {
+          const k = Math.min(1, (t - start) / dur);
+          const eased = 1 - Math.pow(1 - k, 3);
+          setAnimNum(Math.round(eased * marks));
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(raf);
+      }, [marks]);
+
+      const [filter, setFilter] = useState("all");
+      const filtered = rows.filter((r) => {
+        if (filter === "correct") return r.correct;
+        if (filter === "wrong") return !r.correct && !r.skipped;
+        if (filter === "skipped") return r.skipped;
+        return true;
+      });
+
+      return (
+        <>
+          <div className="dash">
+            <div className="score-card fade-in">
+              <div className="label">▸ VERDICT // UNIFIED EXAM</div>
+              <h2 className="verdict">
+                {grade.split(" ")[0]}
+                {grade.includes(" ") && (
+                  <>
+                    <br />
+                    <em>{grade.split(" ").slice(1).join(" ")}</em>
+                  </>
+                )}
+                {!grade.includes(" ") && grade === "Fail" && (
+                  <em style={{ color: "var(--ruby)" }}></em>
+                )}
+              </h2>
+              <div className="score-big">
+                <span className="num">{animNum}</span>
+                <span className="slash">/</span>
+                <span className="den">{MAX_TOTAL}</span>
+                <span
+                  style={{
+                    marginLeft: 16,
+                    color: "var(--text-dim)",
+                    fontSize: 14,
+                    letterSpacing: "0.2em",
+                    textTransform: "uppercase",
+                    alignSelf: "center",
+                  }}
+                >
+                  {pct}%
+                </span>
+              </div>
+              <div className="score-meta">
+                <div className="stat">
+                  <span className="label">Correct</span>
+                  <span className="val good">{correct}</span>
+                </div>
+                <div className="stat">
+                  <span className="label">Wrong</span>
+                  <span className="val bad">{wrong}</span>
+                </div>
+                <div className="stat">
+                  <span className="label">Skipped</span>
+                  <span className="val warn">{skipped}</span>
+                </div>
+                <div className="stat">
+                  <span className="label">Time Used</span>
+                  <span className="val">{fmtDur(elapsed)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="chapters fade-in" style={{ "--d": 1 }}>
+              <h3>Chapter-by-chapter</h3>
+              {Object.entries(byCh).map(([ch, s]) => {
+                const p = s.total === 0 ? 0 : (s.correct / s.total) * 100;
+                const cls =
+                  s.total === 0
+                    ? "zero"
+                    : p >= 66
+                    ? ""
+                    : p >= 34
+                    ? "low"
+                    : "fail";
+                const pctCls =
+                  s.total === 0
+                    ? ""
+                    : p >= 66
+                    ? "good"
+                    : p >= 34
+                    ? "warn"
+                    : "bad";
+                return (
+                  <div className="chapter-row" key={ch}>
+                    <span className="chnum">CH.{String(ch).padStart(2, "0")}</span>
+                    <div>
+                      <div className="chname">{CHAPTERS[ch]}</div>
+                      <div className="chbar">
+                        <div className={`fill ${cls}`} style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                    <span className={`pct ${pctCls}`}>
+                      {s.correct}/{s.total}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="review fade-in" style={{ "--d": 2 }}>
+            <div className="review-head">
+              <h3>Question Review</h3>
+              <div className="filters" role="tablist">
+                {[
+                  ["all", `All ${rows.length}`],
+                  ["correct", `Correct ${correct}`],
+                  ["wrong", `Wrong ${wrong}`],
+                  ["skipped", `Skipped ${skipped}`],
+                ].map(([k, label]) => (
+                  <button
+                    key={k}
+                    className={`filter ${filter === k ? "active" : ""}`}
+                    onClick={() => setFilter(k)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filtered.length === 0 ? (
+              <div
+                style={{
+                  color: "var(--text-dim)",
+                  padding: "24px 0",
+                  textAlign: "center",
+                  letterSpacing: "0.1em",
+                }}
+              >
+                — no items —
+              </div>
+            ) : (
+              <div className="review-grid">
+                {filtered.map((r) => (
+                  <div
+                    key={r.i}
+                    className={`rev-q ${
+                      r.skipped ? "skip" : r.correct ? "ok" : "bad"
+                    }`}
+                  >
+                    <div className="top">
+                      <span>Q{String(r.i + 1).padStart(2, "0")}</span>
+                      <span>CH.{r.q.ch}</span>
+                    </div>
+                    <div className="qt">{r.q.q}</div>
+                    <div className="ans">
+                      <span>
+                        Yours:{" "}
+                        <span className={`your`}>
+                          {r.given ?? "—"}
+                        </span>
+                      </span>
+                      <span>
+                        Key: <b>{r.q.a}</b>
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="dash-foot fade-in" style={{ "--d": 3 }}>
+            <button className="btn ghost" onClick={onPickNew}>
+              ← Return to Console
+            </button>
+            <button className="btn" onClick={onRetry}>
+              ↻ Retake (Re-shuffle)
+            </button>
+            <button
+              className="btn primary"
+              onClick={() => window.print()}
+            >
+              ⎙ Print / Save PDF
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    // ============== APP ==============
+    function App() {
+      const [phase, setPhase] = useState("landing");
+      const [result, setResult] = useState(null);
+      // Bump to re-mount Exam (reshuffle) when retaking.
+      const [sessionKey, setSessionKey] = useState(0);
+
+      const start = () => {
+        setResult(null);
+        setSessionKey((k) => k + 1);
+        setPhase("exam");
+      };
+      const submit = (r) => {
+        setResult(r);
+        setPhase("results");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      const abort = () => {
+        if (window.confirm("Abort this exam? Your progress will be lost.")) {
+          setPhase("landing");
+        }
+      };
+      const retry = () => {
+        setResult(null);
+        setSessionKey((k) => k + 1);
+        setPhase("exam");
+      };
+      const pickNew = () => {
+        setPhase("landing");
+        setResult(null);
+      };
+
+      return (
+        <div className="shell">
+          <StatusBar phase={phase} />
+          {phase === "landing" && <Landing onStart={start} />}
+          {phase === "exam" && (
+            <Exam key={sessionKey} onSubmit={submit} onAbort={abort} />
+          )}
+          {phase === "results" && result && (
+            <Dashboard
+              questions={result.questions}
+              answers={result.answers}
+              elapsed={result.elapsed}
+              onRetry={retry}
+              onPickNew={pickNew}
+            />
+          )}
+          <footer>
+            <span>
+              ▸ MSQ.console <span className="hi">v1.0</span> · Dr. Husam Salah
+              Mahdi · Head of AI Department
+            </span>
+            <span>
+              <span className="hi">جامعة المصطفى</span> · Al-Mustafa University ·
+              2025–2026
+            </span>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
